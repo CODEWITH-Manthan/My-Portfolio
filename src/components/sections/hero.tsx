@@ -250,10 +250,8 @@ export default function HeroSection() {
 
               <MagneticButton>
                 <a
-                  href="https://image2url.com/r2/default/images/1771150370252-5450d2ff-ca50-4e3d-8cd5-d0120a68684b.png"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  download
+                  href="/manthan-ilake-resume.png"
+                  download="Manthan-Ilake-Resume.png"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-white/15 text-white/85 font-medium text-sm transition-all hover:border-white/30 hover:text-white hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric"
                 >
                   <Download size={14} aria-hidden="true" />
