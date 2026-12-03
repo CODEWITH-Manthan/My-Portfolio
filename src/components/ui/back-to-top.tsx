@@ -2,30 +2,28 @@
 
 import { useState, useEffect } from 'react';
 import { ArrowUp } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import MagneticButton from './magnetic-button';
 
 export default function BackToTop() {
   const [isVisible, setIsVisible] = useState(false);
+  const prefersReduced = useReducedMotion();
 
   useEffect(() => {
     const toggleVisibility = () => {
-      if (window.scrollY > 500) {
-        setIsVisible(true);
-      } else {
-        setIsVisible(false);
-      }
+      setIsVisible(window.scrollY > 500);
     };
 
-    window.addEventListener('scroll', toggleVisibility);
+    toggleVisibility();
+    window.addEventListener('scroll', toggleVisibility, { passive: true });
     return () => window.removeEventListener('scroll', toggleVisibility);
   }, []);
 
   const scrollToTop = () => {
     window.scrollTo({
       top: 0,
-      behavior: 'smooth',
+      behavior: prefersReduced ? 'auto' : 'smooth',
     });
   };
 
@@ -33,23 +31,25 @@ export default function BackToTop() {
     <AnimatePresence>
       {isVisible && (
         <motion.div
-          initial={{ opacity: 0, y: 20, scale: 0.8 }}
+          initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 16, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 20, scale: 0.8 }}
-          transition={{ duration: 0.2 }}
-          className="fixed bottom-6 right-6 z-50 mix-blend-difference"
+          exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.9 }}
+          transition={{ duration: prefersReduced ? 0 : 0.2 }}
+          className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-40"
         >
           <MagneticButton>
             <button
+              type="button"
               onClick={scrollToTop}
               className={cn(
-                'flex h-12 w-12 items-center justify-center rounded-full',
-                'bg-foreground/10 text-foreground backdrop-blur-md',
-                'border border-foreground/20 hover:bg-foreground/20 transition-colors'
+                'flex h-11 w-11 items-center justify-center rounded-full',
+                'bg-[#0E0E10]/90 text-white/85 hover:text-white backdrop-blur-md',
+                'border border-white/15 hover:border-electric/50 transition-colors',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric'
               )}
               aria-label="Back to top"
             >
-              <ArrowUp className="h-5 w-5" />
+              <ArrowUp className="h-4 w-4" aria-hidden="true" />
             </button>
           </MagneticButton>
         </motion.div>

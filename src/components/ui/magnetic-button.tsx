@@ -1,72 +1,67 @@
 'use client';
 
-import React, { useRef, useState, useEffect } from 'react';
-import { motion, useSpring, HTMLMotionProps } from 'framer-motion';
+import React, { useRef, useEffect, useState } from 'react';
+import { motion, useSpring, useReducedMotion, HTMLMotionProps } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
-interface MagneticButtonProps extends HTMLMotionProps<"div"> {
+interface MagneticButtonProps extends HTMLMotionProps<'div'> {
   children: React.ReactNode;
   strength?: number;
-  magneticRadius?: number;
 }
 
 export default function MagneticButton({
   children,
   className,
-  strength = 0.5,
-  magneticRadius = 150,
+  strength = 0.28,
+  onMouseMove,
+  onMouseLeave,
   ...props
 }: MagneticButtonProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [isHovered, setIsHovered] = useState(false);
-
-  const x = useSpring(0, { stiffness: 150, damping: 15, mass: 0.1 });
-  const y = useSpring(0, { stiffness: 150, damping: 15, mass: 0.1 });
+  const prefersReduced = useReducedMotion();
+  const [isCoarse, setIsCoarse] = useState(false);
 
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!ref.current) return;
+    setIsCoarse(window.matchMedia('(pointer: coarse)').matches);
+  }, []);
 
-      const { left, top, width, height } = ref.current.getBoundingClientRect();
-      const centerX = left + width / 2;
-      const centerY = top + height / 2;
-      const distanceX = e.clientX - centerX;
-      const distanceY = e.clientY - centerY;
-      const distance = Math.sqrt(distanceX ** 2 + distanceY ** 2);
+  const x = useSpring(0, { stiffness: 180, damping: 18, mass: 0.15 });
+  const y = useSpring(0, { stiffness: 180, damping: 18, mass: 0.15 });
 
-      if (distance < magneticRadius) {
-        setIsHovered(true);
-        x.set(distanceX * strength);
-        y.set(distanceY * strength);
-      } else {
-        setIsHovered(false);
-        x.set(0);
-        y.set(0);
-      }
-    };
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    onMouseMove?.(e);
+    if (prefersReduced || isCoarse || !ref.current) return;
 
-    const handleMouseLeave = () => {
-      setIsHovered(false);
-      x.set(0);
-      y.set(0);
-    };
+    const { left, top, width, height } = ref.current.getBoundingClientRect();
+    const offsetX = e.clientX - (left + width / 2);
+    const offsetY = e.clientY - (top + height / 2);
+    x.set(offsetX * strength);
+    y.set(offsetY * strength);
+  };
 
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseout', handleMouseLeave);
+  const handleMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
+    onMouseLeave?.(e);
+    x.set(0);
+    y.set(0);
+  };
 
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseout', handleMouseLeave);
-    };
-  }, [x, y, strength, magneticRadius]);
+  if (prefersReduced) {
+    return (
+      <div ref={ref} className={cn('inline-block', className)}>
+        {children}
+      </div>
+    );
+  }
 
   return (
     <motion.div
       ref={ref}
       style={{ x, y }}
-      className={cn('inline-block cursor-pointer', className)}
-      whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.95 }}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className={cn('inline-block', className)}
+      whileHover={isCoarse ? undefined : { scale: 1.03 }}
+      whileTap={{ scale: 0.97 }}
       {...props}
     >
       {children}

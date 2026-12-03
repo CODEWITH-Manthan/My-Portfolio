@@ -7,11 +7,21 @@ export default function ScrollProgress() {
   useEffect(() => {
     const update = () => {
       const el = document.documentElement;
-      const pct = (window.scrollY / (el.scrollHeight - el.clientHeight)) * 100;
-      setWidth(Math.min(pct, 100));
+      const scrollable = el.scrollHeight - el.clientHeight;
+      if (scrollable <= 0) {
+        setWidth(0);
+        return;
+      }
+      const pct = (window.scrollY / scrollable) * 100;
+      setWidth(Math.max(0, Math.min(pct, 100)));
     };
+    update();
     window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
+    window.addEventListener('resize', update, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
   }, []);
 
   return (

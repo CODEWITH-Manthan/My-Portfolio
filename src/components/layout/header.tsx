@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Home, User, Cpu, BarChart2, Briefcase, Clock, Mail } from 'lucide-react';
 
 const sections = [
@@ -23,17 +23,20 @@ export default function FloatingDock() {
       const el = document.getElementById(id);
       if (!el) return null;
       const obs = new IntersectionObserver(
-        ([entry]) => { if (entry.isIntersecting) setActive(id); },
-        { threshold: 0.4 }
+        ([entry]) => {
+          if (entry.isIntersecting) setActive(id);
+        },
+        { rootMargin: '-35% 0px -55% 0px', threshold: 0 }
       );
       obs.observe(el);
       return obs;
     });
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', handleScroll);
-      observers.forEach(o => o?.disconnect());
+      observers.forEach((o) => o?.disconnect());
     };
   }, []);
 
@@ -45,19 +48,22 @@ export default function FloatingDock() {
   return (
     <nav
       className="floating-dock"
-      style={{ transform: `translateX(-50%) scale(${scrolled ? 0.95 : 1})` }}
-      role="navigation"
+      style={{ transform: `translateX(-50%) scale(${scrolled ? 0.96 : 1})` }}
       aria-label="Section navigation"
     >
       {sections.map(({ id, label, icon: Icon }) => (
         <button
+          type="button"
           key={id}
           onClick={() => scrollTo(id)}
-          className={`dock-item ${active === id ? 'active' : ''}`}
+          className={`dock-item focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric ${
+            active === id ? 'active' : ''
+          }`}
           aria-label={`Navigate to ${label}`}
+          aria-current={active === id ? 'true' : undefined}
           title={label}
         >
-          <Icon size={14} />
+          <Icon size={14} aria-hidden="true" />
           <span className="hidden sm:block">{label}</span>
         </button>
       ))}

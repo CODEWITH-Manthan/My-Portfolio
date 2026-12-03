@@ -24,7 +24,7 @@ export default function Error({
       <div className="space-y-2">
         <h2 className="text-3xl font-display font-bold tracking-tight">Something went wrong!</h2>
         <p className="text-muted-foreground font-body max-w-[500px] mx-auto">
-          An unexpected error has occurred. We've been notified and are looking into it.
+          Try loading the portfolio again.
         </p>
       </div>
       <Button

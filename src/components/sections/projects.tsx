@@ -1,216 +1,318 @@
 'use client';
 import { useRef, useEffect, useState } from 'react';
 import Image from 'next/image';
-import { Github, ExternalLink } from 'lucide-react';
+import { Github, ExternalLink, ChevronDown, ChevronUp } from 'lucide-react';
 
-const PROJECTS = [
+interface ProjectItem {
+  id: string;
+  title: string;
+  tagline: string;
+  description: string;
+  problem: string;
+  solution: string;
+  contribution: string;
+  tech: string[];
+  features: string[];
+  github: string;
+  live?: string;
+  accent: string;
+  thumbnail: string;
+}
+
+const PROJECTS: ProjectItem[] = [
   {
     id: 'alumni-connect',
     title: 'AlumniConnect',
-    tagline: 'Where alumni meet, connect, and grow',
-    description: 'A full-featured web platform for alumni of an institution to connect, share experiences, post opportunities, and mentor juniors. Built for scale and engagement.',
-    problem: 'Alumni had no unified, digital space to stay connected with their institution or each other after graduation.',
-    solution: 'A real-time platform with authentication, profiles, opportunity board, and event management.',
+    tagline: 'Alumni Mentorship Platform',
+    description:
+      'A full-stack web platform enabling college alumni and students to connect, share opportunities, manage events, and engage in mentorship.',
+    problem:
+      'Alumni and current students lacked a unified digital platform to stay connected, discover mentorship, and share career opportunities after graduation.',
+    solution:
+      'Built a real-time mentorship and networking web application with authentication, user profiles, an opportunity board, event scheduling, and admin moderation.',
+    contribution:
+      'I worked on AlumniConnect with a team. I fixed the password reset flow, updated how the admin panel displays student verification status, and improved the messaging page.',
     tech: ['Next.js', 'TypeScript', 'Firebase', 'Tailwind CSS', 'Vercel'],
-    features: ['Real-time notifications', 'Profile management', 'Opportunity board', 'Event calendar', 'Admin dashboard'],
-    github: 'https://github.com/CODEWITH-Manthan',
+    features: [
+      'Real-time notifications',
+      'User profile management',
+      'Opportunity board',
+      'Event calendar',
+      'Admin dashboard',
+    ],
+    github: 'https://github.com/CODEWITH-Manthan/AlumniConnect',
     live: 'https://alumni-connect-uk2q.vercel.app/',
     accent: '#4F8CFF',
-    gradient: 'from-electric/10 to-transparent',
     thumbnail: '/Alumni-connect.png',
   },
   {
-    id: 'certigen',
-    title: 'Certi-Generator',
-    tagline: 'Generate certificates like a machine.',
-    description: 'Certi-Generator is a simple and modern web application that enables users to generate and download customized professional certificates instantly.',
-    problem: 'Manually creating certificates is slow, tedious, and often requires signing up for expensive, complex tools.',
-    solution: 'Upload a spreadsheet, pick a template, and generate thousands of certificates in seconds. Designed for speed, built for scale.',
-    tech: ['Next.js', 'TypeScript', 'Prisma', 'Tailwind CSS', 'PostgreSQL'],
-    features: ['Instant generation', 'Spreadsheet upload', 'Zero configuration', 'High volume processing'],
+    id: 'certi-gen',
+    title: 'Certi-Gen',
+    tagline: 'Certificate Generator',
+    description:
+      'A web application for generating and downloading customized professional certificates in bulk directly from spreadsheet uploads.',
+    problem:
+      'Creating and distributing certificates manually for workshops and events is slow, error-prone, and often requires complex or paid design tools.',
+    solution:
+      'Built a fast spreadsheet-to-certificate pipeline where organizers upload recipient data, pick a template, and generate certificates in seconds.',
+    contribution:
+      'Developed the Next.js and TypeScript application, implemented spreadsheet upload and batch certificate generation workflows, configured Prisma with PostgreSQL, and deployed on Vercel.',
+    tech: ['Next.js', 'TypeScript', 'Prisma', 'PostgreSQL', 'Tailwind CSS'],
+    features: [
+      'Instant certificate generation',
+      'Spreadsheet upload support',
+      'Zero-configuration workflow',
+      'High-volume batch processing',
+    ],
     github: 'https://github.com/CODEWITH-Manthan/Certi-Generator',
     live: 'https://certi-generator-five.vercel.app/',
     accent: '#FACC15',
-    gradient: 'from-yellow-400/10 to-transparent',
     thumbnail: '/certgen.png',
   },
 ];
 
-function ProjectCard({ project, delay, expanded, onToggle }: { project: typeof PROJECTS[0]; delay: number; expanded: boolean; onToggle: () => void }) {
-  const ref = useRef<HTMLDivElement>(null);
+function ProjectCard({
+  project,
+  delay,
+  expanded,
+  onToggle,
+}: {
+  project: ProjectItem;
+  delay: number;
+  expanded: boolean;
+  onToggle: () => void;
+}) {
+  const ref = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) setVisible(true); }, { threshold: 0.1 });
+    const obs = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) setVisible(true);
+      },
+      { threshold: 0.1 }
+    );
     if (ref.current) obs.observe(ref.current);
     return () => obs.disconnect();
   }, []);
 
+  const detailsId = `project-details-${project.id}`;
+
   return (
-    <div
+    <article
       ref={ref}
-      onClick={onToggle}
-      className="project-card cursor-pointer group/card"
+      className="project-card flex flex-col"
       style={{
         opacity: visible ? 1 : 0,
-        transform: visible ? 'translateY(0)' : 'translateY(32px)',
-        transition: `opacity 0.7s ${delay}ms cubic-bezier(0.16,1,0.3,1), transform 0.7s ${delay}ms cubic-bezier(0.16,1,0.3,1), border-color 0.3s ease`,
-        borderColor: expanded ? `${project.accent}40` : undefined,
+        transform: visible ? 'translateY(0)' : 'translateY(28px)',
+        transition: `opacity 0.65s ${delay}ms cubic-bezier(0.16,1,0.3,1), transform 0.65s ${delay}ms cubic-bezier(0.16,1,0.3,1), border-color 0.3s ease`,
+        borderColor: expanded ? `${project.accent}50` : undefined,
       }}
     >
-      {/* Accent rim */}
       <div
         className="h-px w-full"
-        style={{ background: `linear-gradient(90deg, ${project.accent}, ${project.accent}40, transparent)` }}
+        style={{
+          background: `linear-gradient(90deg, ${project.accent}, ${project.accent}40, transparent)`,
+        }}
+        aria-hidden="true"
       />
 
-      {/* Thumbnail */}
-      {project.thumbnail && (
-        <div className="relative w-full aspect-video overflow-hidden group/thumb bg-black/20">
-          <Image
-            src={project.thumbnail}
-            alt={`${project.title} screenshot`}
-            fill
-            sizes="(max-width: 1024px) 100vw, 50vw"
-            className="object-contain transition-transform duration-700"
-          />
-          {/* Accent colour rim at bottom of image */}
-          <div
-            className="absolute bottom-0 left-0 right-0 h-px"
-            style={{ background: `linear-gradient(90deg, ${project.accent}60, transparent)` }}
-          />
-        </div>
-      )}
+      <div className="relative w-full aspect-video overflow-hidden bg-black/30">
+        <Image
+          src={project.thumbnail}
+          alt={`${project.title} — ${project.tagline} interface preview`}
+          fill
+          sizes="(max-width: 1024px) 100vw, 50vw"
+          className="object-contain"
+        />
+        <div
+          className="absolute bottom-0 left-0 right-0 h-px"
+          style={{ background: `linear-gradient(90deg, ${project.accent}60, transparent)` }}
+          aria-hidden="true"
+        />
+      </div>
 
-      <div className="p-6 md:p-8">
-        {/* Title row */}
+      <div className="p-6 md:p-7 flex-1 flex flex-col">
+        {/* Header */}
         <div className="flex items-start justify-between gap-4 mb-4">
           <div>
-            <p className="text-white/25 text-xs tracking-widest mb-1">{project.id.toUpperCase()}</p>
-            <h3 className="text-2xl font-bold text-white/90">{project.title}</h3>
-            <p style={{ color: project.accent }} className="text-sm mt-1 font-medium">{project.tagline}</p>
+            <p className="text-white/45 text-xs font-mono tracking-widest uppercase mb-1">
+              {project.tagline}
+            </p>
+            <h3 className="text-2xl font-bold text-white/95">{project.title}</h3>
           </div>
           <div className="flex gap-2 flex-shrink-0">
-            <a href={project.github} target="_blank" rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="p-2 border border-white/8 rounded-lg text-white/40 hover:text-white/80 hover:border-white/15 transition-colors z-10 relative"
-              aria-label="GitHub">
+            <a
+              href={project.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-2 border border-white/10 rounded-lg text-white/65 hover:text-white hover:border-white/25 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric"
+              aria-label={`${project.title} GitHub repository`}
+              title="GitHub Repository"
+            >
               <Github size={16} />
             </a>
-            <a href={project.live} target="_blank" rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="p-2 border border-white/8 rounded-lg text-white/40 hover:text-white/80 hover:border-white/15 transition-colors z-10 relative"
-              aria-label="Live demo">
-              <ExternalLink size={16} />
-            </a>
+            {project.live && (
+              <a
+                href={project.live}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2 border border-white/10 rounded-lg text-white/65 hover:text-white hover:border-white/25 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric"
+                aria-label={`${project.title} live deployment`}
+                title="Live Deployment"
+              >
+                <ExternalLink size={16} />
+              </a>
+            )}
           </div>
         </div>
 
-        {/* Tech stack (always visible) */}
-        <div className="flex flex-wrap gap-2 mb-2">
-          {project.tech.map(t => (
+        {/* Summary */}
+        <p className="text-white/70 text-sm leading-relaxed mb-4">{project.description}</p>
+
+        {/* Technologies */}
+        <div className="flex flex-wrap gap-2 mb-5">
+          {project.tech.map((t) => (
             <span
               key={t}
-              className="tech-badge"
-              style={{ borderColor: `${project.accent}20`, color: `${project.accent}80` }}
+              className="tech-badge font-mono"
+              style={{ borderColor: `${project.accent}30`, color: project.accent }}
             >
               {t}
             </span>
           ))}
         </div>
 
-        {/* Expand Indicator */}
-        <div className={`overflow-hidden transition-all duration-300 ${expanded ? 'max-h-0 opacity-0' : 'max-h-10 opacity-100 mt-4'}`}>
-
-        </div>
-
-        {/* EXPANDABLE CONTENT */}
-        <div className={`grid transition-all duration-500 ease-in-out ${expanded ? 'grid-rows-[1fr] opacity-100 mt-6' : 'grid-rows-[0fr] opacity-0 mt-0'}`}>
-          <div className="overflow-hidden">
-            <p className="text-white/45 text-sm leading-relaxed mb-6">{project.description}</p>
-
-        {/* Problem / Solution */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-          <div className="p-4 rounded-lg border border-white/5 bg-white/2">
-            <p className="text-white/25 text-xs tracking-widest mb-2">PROBLEM</p>
-            <p className="text-white/50 text-sm leading-relaxed">{project.problem}</p>
+        {/* Problem & Solution */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+          <div className="p-3.5 rounded-lg border border-white/10 bg-white/[0.02]">
+            <p className="text-white/50 text-[11px] font-mono tracking-widest mb-1.5">PROBLEM</p>
+            <p className="text-white/70 text-xs leading-relaxed">{project.problem}</p>
           </div>
-          <div className="p-4 rounded-lg border border-white/5 bg-white/2">
-            <p className="text-xs tracking-widest mb-2" style={{ color: `${project.accent}60` }}>SOLUTION</p>
-            <p className="text-white/50 text-sm leading-relaxed">{project.solution}</p>
+          <div className="p-3.5 rounded-lg border border-white/10 bg-white/[0.02]">
+            <p
+              className="text-[11px] font-mono tracking-widest mb-1.5"
+              style={{ color: project.accent }}
+            >
+              SOLUTION
+            </p>
+            <p className="text-white/70 text-xs leading-relaxed">{project.solution}</p>
           </div>
         </div>
 
-
-            {/* Features (always show when expanded) */}
-            <div className="mb-6">
-              <p className="text-white/25 text-xs tracking-widest mb-3">KEY FEATURES</p>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {project.features.map(f => (
-                  <div key={f} className="flex items-center gap-2">
-                    <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: project.accent }} />
-                    <span className="text-white/60 text-xs font-medium">{f}</span>
-                  </div>
-                ))}
-              </div>
+        {/* Expandable Technical Details & Contribution */}
+        <div
+          id={detailsId}
+          className={`grid transition-all duration-300 ease-in-out ${
+            expanded ? 'grid-rows-[1fr] opacity-100 mb-5' : 'grid-rows-[0fr] opacity-0'
+          }`}
+        >
+          <div className="overflow-hidden space-y-4 pt-1">
+            <div className="p-3.5 rounded-lg border border-white/10 bg-white/[0.02]">
+              <p className="text-white/50 text-[11px] font-mono tracking-widest mb-1.5">
+                MY CONTRIBUTION
+              </p>
+              <p className="text-white/75 text-xs leading-relaxed">{project.contribution}</p>
             </div>
 
-            {/* CTA */}
-            <div className="mt-6 flex gap-3">
+            <div>
+              <p className="text-white/50 text-[11px] font-mono tracking-widest mb-2.5">
+                TECHNICAL FEATURES
+              </p>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {project.features.map((f) => (
+                  <li key={f} className="flex items-center gap-2 text-white/75 text-xs">
+                    <span
+                      className="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                      style={{ background: project.accent }}
+                      aria-hidden="true"
+                    />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer actions */}
+        <div className="mt-auto pt-3 border-t border-white/10 flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-expanded={expanded}
+            aria-controls={detailsId}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/15 text-xs font-mono text-white/80 hover:text-white hover:border-white/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric"
+          >
+            {expanded ? (
+              <>
+                Hide Details <ChevronUp size={13} aria-hidden="true" />
+              </>
+            ) : (
+              <>
+                Contribution &amp; Features <ChevronDown size={13} aria-hidden="true" />
+              </>
+            )}
+          </button>
+
+          <div className="flex items-center gap-2 ml-auto">
+            <a
+              href={project.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/15 text-xs font-medium text-white/75 hover:text-white hover:border-white/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric"
+            >
+              <Github size={13} aria-hidden="true" />
+              GitHub
+            </a>
+            {project.live && (
               <a
                 href={project.live}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg border font-medium text-sm transition-all z-10 relative"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border font-medium text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric"
                 style={{
-                  borderColor: `${project.accent}30`,
+                  borderColor: `${project.accent}45`,
                   color: project.accent,
-                  background: `${project.accent}08`,
+                  background: `${project.accent}12`,
                 }}
               >
-                View Live <ExternalLink size={13} />
+                Live Demo <ExternalLink size={12} aria-hidden="true" />
               </a>
-              <a
-                href={project.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-white/8 text-white/40 hover:text-white/70 text-sm transition-colors z-10 relative"
-              >
-                <Github size={14} /> Code
-              </a>
-            </div>
-            
-            {/* Collapse Indicator */}
-            <div className="mt-6 text-center">
-              <p className="text-xs tracking-widest text-white/30 hover:text-white/60 transition-colors inline-block font-mono">
-                ↑ COLLAPSE
-              </p>
-            </div>
+            )}
           </div>
         </div>
       </div>
-    </div>
+    </article>
   );
 }
 
 export default function ProjectsSection() {
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [expandedId, setExpandedId] = useState<string | null>('alumni-connect');
 
   return (
-    <section id="projects" className="py-16 md:py-28 relative overflow-hidden" style={{ background: '#050505' }}>
+    <section
+      id="projects"
+      className="py-16 md:py-24 relative overflow-hidden"
+      style={{ background: '#050505' }}
+    >
       <div className="container mx-auto px-4 md:px-6 relative z-10">
         <div className="section-label">Featured Work</div>
-        <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-white/90 mb-8 md:mb-12">
-          Things I&apos;ve <span className="gradient-text-blue">built</span>
-        </h2>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 md:mb-12">
+          <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-white/95">
+            Things I&apos;ve <span className="gradient-text-blue">built</span>
+          </h2>
+          <p className="text-white/55 text-sm max-w-md">
+            Production-deployed full-stack projects with real problem statements, backend integrations, and clean user workflows.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
           {PROJECTS.map((project, i) => (
-            <ProjectCard 
-              key={project.id} 
-              project={project} 
-              delay={i * 150}
+            <ProjectCard
+              key={project.id}
+              project={project}
+              delay={i * 120}
               expanded={expandedId === project.id}
               onToggle={() => setExpandedId(expandedId === project.id ? null : project.id)}
             />
